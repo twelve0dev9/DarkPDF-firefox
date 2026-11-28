@@ -1,40 +1,37 @@
-// retrieves the slider input and applies dark mode based on its value
-chrome.storage.sync.get(["slider-state"], (items) => {
+// This file runs in the target tab after browser.scripting.executeScript().
+(async () => {
+    const { "slider-state": storedValue } =
+        await browser.storage.sync.get("slider-state");
 
-    // default if slider input fails
-    let colorVal = 1;
+    const parsedValue = Number(storedValue);
+    const colorIndex =
+        Number.isInteger(parsedValue) && parsedValue >= 0 && parsedValue <= 2
+            ? parsedValue
+            : 1;
 
-    if (items['slider-state'] !== undefined)
-        colorVal = items['slider-state'];
+    const existingOverlay = document.getElementById("darkDiv");
 
-    // select the element that simulates the dark mode dynamically
-    checkToggle = document.getElementById("darkDiv");
-    sliderColors = ['#bfbfbf', '#d9d9d9', '#f2f2f2'];
-
-    // if the dark mode is already applied, remove it to turn the pdf back to normal
-    if (checkToggle)
-        checkToggle.remove();
-    
-    // otherwise apply the dark mode
-    else {
-    
-        // create a dark mode div so it can be selected dynamically on future toggles
-        div = document.createElement('div');
-        div.id = "darkDiv";
-    
-        let css = `position: fixed;
-                    pointer-events: none;
-                    top: 0;
-                    left: 0;
-                    width: 100vw;
-                    height: 100vh;
-                    background-color: ${sliderColors[colorVal]};
-                    mix-blend-mode: difference;
-                    z-index: 1; `;
-    
-        // apply the dark mode to the div and append to the webpage
-        div.setAttribute("style", css);
-        document.body.appendChild(div);
-    
+    // Clicking the extension again removes an existing overlay.
+    if (existingOverlay) {
+        existingOverlay.remove();
+        return;
     }
-});
+
+    const sliderColors = ["#bfbfbf", "#d9d9d9", "#f2f2f2"];
+    const overlay = document.createElement("div");
+
+    overlay.id = "darkDiv";
+    Object.assign(overlay.style, {
+        position: "fixed",
+        pointerEvents: "none",
+        top: "0",
+        left: "0",
+        width: "100vw",
+        height: "100vh",
+        backgroundColor: sliderColors[colorIndex],
+        mixBlendMode: "difference",
+        zIndex: "2147483647"
+    });
+
+    (document.body || document.documentElement).appendChild(overlay);
+})();
