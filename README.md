@@ -1,42 +1,59 @@
-# DarkPDF - dark mode for PDFs in Google Chrome
+# DarkPDF
 
-![Sample image - 2](demo-files/sample-img-2.png)
+DarkPDF applies a dark overlay to PDF documents using a WebExtension.
 
-## General information
+## Firefox port
 
-I use Chrome's native PDF viewer a lot, especially during the night. As an avid dark mode user, I was disappointed to learn that Chrome does not have a built-in dark mode feature. So I decided to dip my toes into the world of Chrome extensions and implement my own dark mode feature for PDF viewing. This is the result.
+This branch adapts the extension manifest and extension scripts to Firefox's
+WebExtensions implementation:
 
-The extension is very simple. Here is the interface:
+- Uses Manifest V3 with Firefox's `background.scripts` configuration.
+- Declares a Gecko extension ID and minimum Firefox version.
+- Uses the promise-based `browser.*` APIs.
+- Handles PDF URLs with URL parsing, including URLs with query strings.
+- Handles script-injection failures without breaking the popup.
 
-![Sample image - 1](demo-files/sample-img-1.png)
+### Important Firefox PDF.js limitation
 
-Have the PDF open in an active tab on Chrome, then simply click the extension icon or use the keyboard shortcut to turn the dark mode on or off.
+Firefox displays PDFs using its built-in PDF.js viewer, which runs in a
+privileged internal page. Firefox does not generally allow third-party
+extensions to inject scripts into privileged browser pages.
 
-The extension also offers automatic dark mode. While the feature is on, anytime you visit a PDF during your web browsing, dark mode will automatically be applied without needing to click the extension icon for maximum convenience. Automatic preference will be synced to user's Google account if logged in, otherwise it will only be synced locally. Additionally, you have the option to choose 3 different intensities of the dark mode.
+Consequently, the original DarkPDF overlay technique may be blocked when a PDF
+is opened in Firefox's built-in viewer. The extension can install and its
+settings/toolbar logic can run, but that does **not** guarantee that the overlay
+can be injected into the native PDF viewer.
 
-To use this extension on local PDF files, you will have to give DarkPDF manual access to file URLs. Simply go to the Extensions tab on Chrome, click "Details" under DarkPDF, and turn on "Allow access to file URLs". 
+A fully functional Firefox implementation needs a different rendering
+architecture, such as an extension-owned PDF.js viewer bundled with the
+extension. Loading remote JavaScript libraries at runtime is not an acceptable
+substitute for bundling the viewer.
 
-Here is a demo:
+## Install temporarily for testing
 
-![Sample video](demo-files/sample-video-1.gif)
+1. Download or clone this branch.
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Select **Load Temporary Add-on**.
+4. Select the repository's `manifest.json`.
 
-## How to install
+Temporary add-ons are removed when Firefox restarts.
 
-Simply install the extension via the Chrome Web Store [here](https://chrome.google.com/webstore/detail/darkpdf/cfemcmeknmapecneeeaajnbhhgfgkfhp)
+## Settings
 
-You can also add the extension manually. Download this repository as a ZIP file, extract it to a folder and load it unpacked to your Chrome browser. 
+The popup provides:
 
-Here are the [instructions](https://webkul.com/blog/how-to-install-the-unpacked-extension-in-chrome/) in details.
+- Manual dark-mode toggle.
+- Automatic dark mode preference.
+- Three overlay intensity levels.
+- Keyboard shortcut: `Ctrl+Shift+9` (or `Command+Shift+9` on macOS).
 
-## Feedback
+## Original project
 
-I hope this extension will be as useful to you as it has been to me. If you encounter any bugs, issues or you have feedback in general, please feel free to leave a ticket in the issues section of this repository!
+The original extension was developed for Chrome and Microsoft Edge. Its
+original README and demonstration assets are retained in the repository
+history.
 
 ## Built with
 
-* [Chrome Extensions API](https://developer.chrome.com/docs/extensions/reference/) - build your own Chrome extensions using their powerful library
-* [UIKit](https://getuikit.com/) - for extension user interface
-
-## Attributions
-
-* [Extension icon and interface image](https://iconscout.com) - free, high definition icons and images
+- [Firefox WebExtensions](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions)
+- [UIKit](https://getuikit.com/)
