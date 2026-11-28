@@ -3,38 +3,33 @@
     "name": "DarkPDF",
     "description": "Adds dark mode functionality to PDF documents using a bundled PDF.js viewer.",
     "version": "1.50",
-
     "browser_specific_settings": {
         "gecko": {
             "id": "darkpdf@twelve0dev9.github.io",
             "strict_min_version": "128.0"
         }
     },
-
     "icons": {
         "128": "icons/document.png"
     },
-
     "action": {
         "default_icon": "icons/document.png",
         "default_popup": "popup.html"
     },
-
     "background": {
-        "scripts": ["scripts/background.js"]
+        "scripts": [
+            "scripts/background.js"
+        ]
     },
-
     "permissions": [
         "storage",
         "tabs",
         "webRequest",
         "webRequestBlocking"
     ],
-
     "host_permissions": [
         "<all_urls>"
     ],
-
     "commands": {
         "run-dark-mode": {
             "suggested_key": {
@@ -49,5 +44,16 @@
                 "mac": "Command+Shift+Y"
             }
         }
-    }
+    },
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "pdfjs/web/viewer.html"
+            ],
+            "matches": [
+                "http://*/*",
+                "https://*/*"
+            ]
+        }
+    ]
 }
