@@ -11,34 +11,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (type === "success") status.classList.add("is-success");
     }
 
-    function isPdfUrl(rawUrl) {
-        if (!rawUrl) return false;
-
-        try {
-            return new URL(rawUrl).pathname.toLowerCase().endsWith(".pdf");
-        } catch {
-            return false;
-        }
-    }
-
     try {
         const [activeTab] = await browser.tabs.query({
             currentWindow: true,
             active: true
         });
 
-        if (!activeTab) {
-            showStatus("DarkPDF could not identify the active tab.", "error");
-        } else if (isPdfUrl(activeTab.url)) {
-            // Firefox's built-in PDF.js viewer is a privileged page.
-            // Avoid a guaranteed-to-fail executeScript() call and explain why.
+        const viewerPrefix = browser.runtime.getURL("pdfjs/web/viewer.html");
+        if (activeTab?.url?.startsWith(viewerPrefix)) {
             showStatus(
-                "PDF detected, but Firefox blocks extensions from modifying its built-in PDF viewer. The dark overlay cannot be applied here yet.",
-                "error"
+                "PDF.js viewer is active. Use the DarkPDF button at the bottom-right of the document to toggle the overlay.",
+                "success"
             );
         } else {
             showStatus(
-                "Open a PDF document to use DarkPDF. The current tab is not a PDF."
+                "Open an HTTP(S) PDF in a browser tab. DarkPDF will redirect it to its bundled PDF.js viewer."
             );
         }
 
@@ -47,15 +34,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             "slider-state"
         ]);
 
-        if (stored["checkbox-state"] !== undefined) {
-            checkbox.checked = stored["checkbox-state"];
-        }
+        checkbox.checked = stored["checkbox-state"] === true;
 
-        if (stored["slider-state"] !== undefined) {
-            const value = Number(stored["slider-state"]);
-            if (Number.isInteger(value) && value >= 0 && value <= 2) {
-                slider.value = String(value);
-            }
+        const value = Number(stored["slider-state"]);
+        if (Number.isInteger(value) && value >= 0 && value <= 2) {
+            slider.value = String(value);
         }
 
         slider.addEventListener("input", async () => {
