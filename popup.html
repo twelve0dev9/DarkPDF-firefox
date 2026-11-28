@@ -1,62 +1,67 @@
 <!doctype html>
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>DarkPDF</title>
-        <script src="scripts/popup.js"></script>
         <link rel="stylesheet" href="stylesheet/style.css">
         <link rel="stylesheet" href="./uikit/css/uikit.min.css">
-        <script src="./uikit/js/uikit.min.js"></script>
-        <script src="./uikit/js/uikit-icons.min.js"></script>
+        <script src="./uikit/js/uikit.min.js" defer></script>
+        <script src="./uikit/js/uikit-icons.min.js" defer></script>
+        <script src="scripts/popup.js" defer></script>
     </head>
 
     <body>
-        <div class="uk-text-center" uk-grid>
-            <div class="uk-width-auto@m">
-                <div class="uk-card uk-card-secondary uk-card-body">
-                    <span uk-icon="icon: info; ratio: 1.2"></span><br><br>
-                    Click the extension icon to turn dark mode on or off. You can also use
-                    <kbd style="background-color:#474747">Ctrl</kbd> /
-                    <kbd style="background-color:#474747">Command</kbd> +
-                    <kbd style="background-color:#474747">Shift</kbd> +
-                    <kbd style="background-color:#474747">9</kbd> as a keyboard shortcut.
+        <main class="uk-card uk-card-secondary uk-card-body popup-card">
+            <span uk-icon="icon: info; ratio: 1.2" aria-hidden="true"></span>
+            <p>
+                DarkPDF applies a dark overlay to PDF documents. Use the toolbar
+                button or <kbd>Ctrl</kbd> / <kbd>Command</kbd> +
+                <kbd>Shift</kbd> + <kbd>9</kbd> to toggle it.
+            </p>
 
-                    <hr class="uk-divider-icon">
+            <div id="popup-status" class="popup-status" role="status" aria-live="polite" hidden></div>
 
-                    <span uk-icon="icon: file-pdf; ratio: 1.2"></span><br><br>
-                    <b>Firefox compatibility note:</b> Firefox restricts extensions from
-                    injecting scripts into its built-in PDF.js viewer. The toolbar action
-                    and shortcut may therefore be unable to modify PDFs opened in that viewer.
-                    This limitation is documented in the project README.
+            <hr class="uk-divider-icon">
 
-                    <hr class="uk-divider-icon">
+            <span uk-icon="icon: file-pdf; ratio: 1.2" aria-hidden="true"></span>
+            <p>
+                Firefox protects its built-in PDF viewer from extension script
+                injection. DarkPDF's original overlay cannot currently be applied
+                to PDFs opened in that viewer. A bundled PDF.js viewer is needed
+                for full Firefox support.
+            </p>
 
-                    <span uk-icon="icon: cog; ratio: 1.2"></span><br><br>
-                    <label>
-                        <input class="uk-checkbox" type="checkbox" id="auto-dark">
-                        <b>Automatically turn on dark mode</b>
-                    </label>
+            <hr class="uk-divider-icon">
 
-                    <div class="uk-margin">
-                        <input class="uk-range" id="tint-slider" type="range"
-                            value="1" min="0" max="2" step="1">
-                        <label id="slider-lbl" for="tint-slider">
-                            Lighter
-                            <span uk-icon="icon: triangle-left; ratio: 1.0"></span>
-                            <span uk-icon="icon: triangle-right; ratio: 1.0"></span>
-                            Darker
-                        </label>
-                    </div>
+            <span uk-icon="icon: cog; ratio: 1.2" aria-hidden="true"></span>
+            <p>
+                <label>
+                    <input class="uk-checkbox" type="checkbox" id="auto-dark">
+                    <b>Automatically turn on dark mode</b>
+                </label>
+            </p>
 
-                    <hr class="uk-divider-icon">
-
-                    <span uk-icon="icon: user; ratio: 1.2"></span><br><br>
-                    &lt; Made by
-                    <a style="text-decoration:none;color:green"
-                        href="https://github.com/ArshSB" target="_blank">Arsh</a>
-                    /&gt;
-                </div>
+            <div class="uk-margin">
+                <input class="uk-range" id="tint-slider" type="range"
+                    value="1" min="0" max="2" step="1">
+                <label id="slider-lbl" for="tint-slider">
+                    Lighter
+                    <span uk-icon="icon: triangle-left; ratio: 1.0"></span>
+                    <span uk-icon="icon: triangle-right; ratio: 1.0"></span>
+                    Darker
+                </label>
             </div>
-        </div>
+
+            <hr class="uk-divider-icon">
+
+            <span uk-icon="icon: user; ratio: 1.2" aria-hidden="true"></span>
+            <p>
+                &lt; Made by
+                <a style="text-decoration:none;color:green"
+                    href="https://github.com/ArshSB" target="_blank" rel="noopener noreferrer">Arsh</a>
+                /&gt;
+            </p>
+        </main>
     </body>
 </html>
