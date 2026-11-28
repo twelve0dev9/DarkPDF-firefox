@@ -37,9 +37,16 @@ browser.commands.onCommand.addListener(async (command) => {
     if (command !== "run-dark-mode") return;
 
     try {
-        await browser.runtime.sendMessage({
-            type: "darkpdf-toggle"
+        const [activeTab] = await browser.tabs.query({
+            currentWindow: true,
+            active: true
         });
+
+        if (activeTab?.id !== undefined) {
+            await browser.tabs.sendMessage(activeTab.id, {
+                type: "darkpdf-toggle"
+            });
+        }
     } catch (error) {
         console.debug("DarkPDF: no active viewer accepted the toggle.", error);
     }
