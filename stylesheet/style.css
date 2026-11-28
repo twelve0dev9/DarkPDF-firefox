@@ -1,5 +1,61 @@
-/* sets the height and width of the popup HTML when extension icon is clicked */
 html {
-    height: 400px;
-    width: 400px;
+    box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: inherit;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    width: 360px;
+    min-width: 360px;
+    max-width: 360px;
+    overflow-x: hidden;
+    background: #252525;
+}
+
+.popup-card {
+    width: 100%;
+    margin: 0;
+    padding: 24px;
+    text-align: center;
+    overflow-wrap: break-word;
+}
+
+.popup-status {
+    display: block;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: #fff3cd;
+    color: #664d03;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.popup-status[hidden] {
+    display: none;
+}
+
+.popup-status.is-error {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.popup-status.is-success {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+#slider-lbl {
+    display: block;
 }
