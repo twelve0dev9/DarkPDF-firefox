@@ -1,82 +1,92 @@
-// string array that holds the ID of all visited chrome tabs that have a PDF file open
-// will be later used to prevent dark mode from being applied multiple times to the same tab
-let tabs = [];
+// Tracks tabs where DarkPDF has already been applied automatically.
+const processedTabs = new Set();
 
-// listens for keyboard shortcut (CTRL + SHIFT + 9) to toggle dark mode on/off for PDFs only
-chrome.commands.onCommand.addListener((command) => {
+function isPdfUrl(rawUrl) {
+    if (!rawUrl) return false;
 
-    if (command === 'run-dark-mode') {
-        
-        // get the current tab's id and apply the dark mode only if the file is PDF
-        chrome.tabs.query({currentWindow: true, active: true}, function (tabs) {
-
-            if (tabs[0].url.slice(-4) === '.pdf')
-                runScriptWithBadge(tabs[0].id);
-        });
+    try {
+        return new URL(rawUrl).pathname.toLowerCase().endsWith(".pdf");
+    } catch {
+        return false;
     }
-  });
+}
 
-// applies dark mode to the given tab along with extension badge
-runScriptWithBadge = function (tabId) {
+async function setBadge(text, tabId) {
+    try {
+        await browser.action.setBadgeText({ text, tabId });
+        if (text) {
+            setTimeout(() => {
+                browser.action.setBadgeText({ text: "", tabId }).catch(() => {});
+            }, 1250);
+        }
+    } catch (error) {
+        // Badge APIs are cosmetic; failure must not prevent the main operation.
+        console.debug("DarkPDF: unable to update toolbar badge.", error);
+    }
+}
 
-    // mark the current tab as visited
-    tabs.push(tabId);
-
-    // inject the dark mode script to current tab
-    chrome.scripting.executeScript({target: {tabId: tabId}, files: ["scripts/toggle.js"]});
-
-    // set extension badge as a checkmark to signify dark mode was applied to the user
-    chrome.action.setBadgeText({text: '✓'});
-
-    // allow the extension badge to remain as a checkmark for 1 second before removing it
-    setTimeout(function () {
-        chrome.action.setBadgeText({text: ''});
-    }, 1250);
-
-};
-
-// callback function pointer for events where a tab with a PDF file is activated
-callbackActivated = function (info) {
-
-    // get the ID of the current activated tab
-    chrome.tabs.get(info.tabId, function (tab) {
-
-        // retrieve the last 4 letters of the tab URL
-        let url = tab.url.slice(-4);
-
-        // get the latest state of the automatic checkbox, and only apply dark mode if checkbox is selected
-        chrome.storage.sync.get(["checkbox-state"], (items) => {
-
-            if (url === ".pdf" && items['checkbox-state'] == true) {
-
-                // If the current activated tab has not yet been visited, apply the dark mode script and add the tab ID to tabs array
-                if (!tabs.includes(info.tabId))
-                    runScriptWithBadge(info.tabId);
-
-            }
+async function runScriptWithBadge(tabId) {
+    try {
+        await browser.scripting.executeScript({
+            target: { tabId },
+            files: ["scripts/toggle.js"]
         });
+
+        processedTabs.add(tabId);
+        await setBadge("✓", tabId);
+    } catch (error) {
+        console.error("DarkPDF: could not access this tab.", error);
+        await setBadge("✕", tabId);
+    }
+}
+
+// Keyboard shortcut: Ctrl/Command + Shift + 9.
+browser.commands.onCommand.addListener(async (command) => {
+    if (command !== "run-dark-mode") return;
+
+    const [activeTab] = await browser.tabs.query({
+        currentWindow: true,
+        active: true
     });
-};
 
-// callback function pointer for events where an activated tab's URL is updated to a PDF file
-callbackUpdated = function (tabid, changeInfo, tab) {
+    if (activeTab && isPdfUrl(activeTab.url)) {
+        await runScriptWithBadge(activeTab.id);
+    }
+});
 
-    let url = changeInfo.url.slice(-4);
+// Apply automatic dark mode when the user switches to a PDF tab.
+browser.tabs.onActivated.addListener(async ({ tabId }) => {
+    try {
+        const tab = await browser.tabs.get(tabId);
+        const { "checkbox-state": enabled } =
+            await browser.storage.sync.get("checkbox-state");
 
-    chrome.storage.sync.get(["checkbox-state"], (items) => {
+        if (enabled === true && isPdfUrl(tab.url) && !processedTabs.has(tabId)) {
+            await runScriptWithBadge(tabId);
+        }
+    } catch (error) {
+        console.debug("DarkPDF: unable to process activated tab.", error);
+    }
+});
 
-        // don't check the tab ID in tabs array when URL is updated so that if the user comes back to the same page
-        // it will apply dark mode again instead of only applying once at the start
-        if (url === ".pdf" && items['checkbox-state'] == true)
-            runScriptWithBadge(tabid);
-        
-    });
-};
+// Apply automatic dark mode when a tab navigates to a PDF.
+browser.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+    if (!changeInfo.url || !isPdfUrl(changeInfo.url)) return;
 
-// Listen for events on chrome tabs
+    try {
+        const { "checkbox-state": enabled } =
+            await browser.storage.sync.get("checkbox-state");
 
-chrome.tabs.onUpdated.addListener(callbackUpdated);
+        if (enabled === true) {
+            // Navigation to a new PDF should be treated as a fresh document.
+            processedTabs.delete(tabId);
+            await runScriptWithBadge(tabId);
+        }
+    } catch (error) {
+        console.debug("DarkPDF: unable to process updated tab.", error);
+    }
+});
 
-chrome.tabs.onActivated.addListener(callbackActivated);
-
-
+browser.tabs.onRemoved.addListener((tabId) => {
+    processedTabs.delete(tabId);
+});
